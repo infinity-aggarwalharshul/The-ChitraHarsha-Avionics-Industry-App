@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChitraHarsha Vāyuyānam - Avionics Platform</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide icons -->
+    <script src="https://unpkg.com/lucide-react@latest/dist/umd/lucide.min.js"></script>
+
+    <!-- Custom Inter font -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom Styles -->
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #0a0a0f; /* Near black */
+        color: #e0e0e0;
+      }
+
+      /* --- Custom Scrollbar --- */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1a1a2a;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #4f46e5; /* Indigo */
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #6366f1;
+      }
+
+      /* --- Glowing Effects --- */
+      .glow-shadow {
+        box-shadow: 0 0 5px rgba(79, 70, 229, 0.5),
+          0 0 10px rgba(79, 70, 229, 0.4), 0 0 15px rgba(79, 70, 229, 0.3);
+      }
+      .glow-text {
+        text-shadow: 0 0 8px rgba(230, 230, 255, 0.6),
+          0 0 10px rgba(79, 70, 229, 0.5);
+      }
+      .glow-border {
+        border: 1px solid rgba(79, 70, 229, 0.6);
+        box-shadow: 0 0 8px rgba(79, 70, 229, 0.5);
+      }
+
+      /* --- Animated Gradient Border --- */
+      .gradient-border {
+        position: relative;
+        background: #111118;
+        border-radius: 0.5rem; /* 8px */
+        overflow: hidden;
+        padding: 1px; /* Border thickness */
+      }
+      .gradient-border::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: conic-gradient(
+          from 180deg,
+          transparent 25%,
+          #4f46e5 50%,
+          transparent 75%,
+          transparent 100%
+        );
+        animation: rotate 6s linear infinite;
+      }
+      .gradient-border-content {
+        background: #111118;
+        border-radius: 0.45rem; /* Slightly less than parent */
+        padding: 1.5rem; /* 24px */
+        position: relative;
+        z-index: 10;
+      }
+      @keyframes rotate {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* --- Main App Layout --- */
+      #main-app {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        height: 100vh;
+      }
+      #sidebar {
+        background: #111118;
+        border-right: 1px solid #2a2a3a;
+        overflow-y: auto; /* For smaller screens */
+      }
+      #main-content {
+        overflow-y: auto;
+      }
+
+      /* --- Page transitions (simple fade) --- */
+      .page {
+        display: none; /* Hidden by default */
+        animation: fadeIn 0.5s ease-in-out;
+      }
+      .page.active {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* --- Custom Button Style --- */
+      .btn-primary {
+        @apply bg-indigo-600 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out;
+        @apply hover:bg-indigo-500 hover:shadow-lg hover:shadow-indigo-500/50;
+        @apply focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-opacity-75;
+        @apply disabled:opacity-50 disabled:cursor-not-allowed;
+      }
+      .btn-secondary {
+        @apply bg-gray-700 text-white font-semibold py-2 px-4 rounded-lg shadow-md transition-all duration-300 ease-in-out;
+        @apply hover:bg-gray-600 hover:shadow-lg hover:shadow-gray-500/50;
+        @apply focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-opacity-75;
+        @apply disabled:opacity-50 disabled:cursor-not-allowed;
+      }
+
+      /* --- Input Style --- */
+      .input-field {
+        @apply w-full px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-gray-200;
+        @apply focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent;
+        @apply disabled:bg-gray-900 disabled:text-gray-500;
+      }
+
+      /* --- Card Style --- */
+      .card {
+        @apply bg-gray-900 bg-opacity-70 border border-gray-700 rounded-lg p-6 backdrop-blur-sm;
+      }
+
+      /* --- Modal Style --- */
+      .modal-backdrop {
+        @apply fixed inset-0 bg-black bg-opacity-70 backdrop-blur-sm z-40 flex items-center justify-center;
+      }
+      .modal-content {
+        @apply bg-gray-900 rounded-lg shadow-xl p-8 w-full max-w-2xl m-4 glow-border max-h-[90vh] overflow-y-auto;
+      }
+
+      /* --- AI Chat --- */
+      #chat-output div {
+        @apply mb-4;
+      }
+      .chat-user {
+        @apply bg-gray-700 text-white p-3 rounded-lg ml-auto max-w-xs md:max-w-md;
+        border-bottom-right-radius: 0.25rem;
+      }
+      .chat-model {
+        @apply bg-indigo-800 text-white p-3 rounded-lg mr-auto max-w-xs md:max-w-md;
+        border-bottom-left-radius: 0.25rem;
+      }
+      .chat-model-loading {
+        @apply text-gray-400 italic;
+      }
+      .chat-model-error {
+        @apply bg-red-800 text-white p-3 rounded-lg;
+      }
+      .chat-citation {
+        @apply text-xs text-indigo-300 mt-2 block;
+      }
+
+      /* --- FAQ/Content Page Styles (UPDATED) --- */
+      .content-page h1 {
+        @apply text-3xl font-bold mb-6 glow-text;
+      }
+      .content-page h2 {
+        @apply text-2xl font-semibold mt-8 mb-4 text-indigo-300;
+      }
+      /* Increased paragraph margin from mb-4 to mb-6 for better spacing */
+      .content-page p {
+        @apply text-gray-300 mb-6 leading-relaxed;
+      }
+      .content-page ul {
+        @apply list-disc list-inside text-gray-300 mb-6 pl-4;
+      }
+
+      /* --- FAQ Accordion --- */
+      details > summary {
+        @apply text-lg font-semibold text-indigo-300 cursor-pointer list-none;
+        @apply flex justify-between items-center;
+      }
+      details > summary::after {
+        content: "+";
+        font-size: 1.5rem;
+        transition: transform 0.2s ease-in-out;
+      }
+      details[open] > summary::after {
+        transform: rotate(45deg);
+      }
+      details div {
+        @apply p-4 bg-gray-800 rounded-b-lg;
+      }
+    </style>
+  </head>
+  <body class="text-gray-200">
+    <!-- 
+      ========================================================================
+      LOGIN PAGE
+      ========================================================================
+    -->
+    <div
+      id="login-page"
+      class="flex items-center justify-center min-h-screen p-4"
+    >
+      <div class="gradient-border w-full max-w-md">
+        <div class="gradient-border-content">
+          <div class="flex justify-center mb-6">
+            <!-- Simple SVG Logo -->
+            <svg
+              class="h-16 w-16"
+              viewBox="0 0 100 100"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M50 0L61.2266 22.5H86.2169L67.4952 36.3887L78.7218 58.8887L50 45L21.2782 58.8887L32.5048 36.3887L13.7831 22.5H38.7734L50 0Z"
+                fill="url(#logoGradient)"
+              />
+              <path
+                d="M50 100L61.2266 77.5H86.2169L67.4952 63.6113L78.7218 41.1113L50 55L21.2782 41.1113L32.5048 63.6113L13.7831 77.5H38.7734L50 100Z"
+                fill="url(#logoGradient)"
+              />
+              <defs>
+                <linearGradient
+                  id="logoGradient"
+                  x1="50"
+                  y1="0"
+                  x2="50"
+                  y2="100"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stop-color="#6366f1" />
+                  <!-- Indigo -->
+                  <stop offset="1" stop-color="#a855f7" />
+                  <!-- Purple -->
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1 class="text-3xl font-bold text-center mb-2 glow-text">
+            ChitraHarsha Vāyuyānam
+          </h1>
+          <p class="text-center text-indigo-300 mb-8">
+            The Future of Avionics. Made in India.
+          </p>
+
+          <form id="login-form" class="space-y-4">
+            <div>
+              <label for="email" class="block text-sm font-medium text-gray-400"
+                >Email / Mobile No.</label
+              >
+              <input
+                type="text"
+                id="email"
+                class="input-field mt-1"
+                placeholder="user@company.com"
+              />
+            </div>
+            <div>
+              <label
+                for="password"
+                class="block text-sm font-medium text-gray-400"
+                >Password</label
+              >
+              <input
+                type="password"
+                id="password"
+                class="input-field mt-1"
+                placeholder="••••••••"
+              />
+            </div>
+            <div>
+              <label
+                for="passkey"
+                class="block text-sm font-medium text-gray-400"
+                >Passkey</label
+              >
+              <input
+                type="text"
+                id="passkey"
+                class="input-field mt-1"
+                placeholder="Enter passkey (if setup)"
+              />
+            </div>
+
+            <button type="submit" class="btn-primary w-full !mt-6">
+              Login
+            </button>
+          </form>
+
+          <div class="mt-6 flex justify-between items-center text-sm">
+            <button
+              id="show-register-modal-btn"
+              class="text-indigo-400 hover:text-indigo-300 transition"
+            >
+              New User Registration
+            </button>
+            <button
+              id="guest-login-btn"
+              class="text-gray-400 hover:text-gray-200 transition"
+            >
+              Continue as Guest
+            </button>
+          </div>
+
+          <!-- Made in India Flag -->
+          <div class="mt-8 text-center">
+            <p class="text-sm font-semibold text-gray-500">
+              <span class="text-[#FF9933]">Made</span>
+              <span class="text-[#FFFFFF]">in</span>
+              <span class="text-[#138808]">India</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 
+      ========================================================================
+      NEW USER REGISTRATION MODAL
+      ========================================================================
+    -->
+    <div id="register-modal" class="modal-backdrop hidden">
+      <div class="modal-content">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold glow-text">New User Registration</h2>
+          <button
+            id="close-register-modal-btn"
+            class="text-gray-400 hover:text-white"
+          >
+            <i data-lucide="x-circle"></i>
+          </button>
+        </div>
+
+        <form id="register-form" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label
+                for="reg-name"
+                class="block text-sm font-medium text-gray-400"
+                >Full Name</label
+              >
+              <input
+                type="text"
+                id="reg-name"
+                class="input-field mt-1"
+                placeholder="Chitra Harshul"
+                required
+              />
+            </div>
+            <div>
+              <label
+                for="reg-email"
+                class="block text-sm font-medium text-gray-400"
+                >Email</label
+              >
+              <input
+                type="email"
+                id="reg-email"
+                class="input-field mt-1"
+                placeholder="user@domain.com"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label
+                for="reg-mobile"
+                class="block text-sm font-medium text-gray-400"
+                >Mobile No.</label
+              >
+              <input
+                type="tel"
+                id="reg-mobile"
+                class="input-field mt-1"
+                placeholder="+91 98765 43210"
+              />
+            </div>
+            <div>
+              <label
+                for="reg-id-proof"
+                class="block text-sm font-medium text-gray-400"
+                >ID Proof (Aadhaar/PAN)</label
+              >
+              <input
+                type="text"
+                id="reg-id-proof"
+                class="input-field mt-1"
+                placeholder="Enter ID Number"
+              />
+            </div>
+          </div>
+
+          <hr class="border-gray-700 my-2" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label
+                for="reg-department"
+                class="block text-sm font-medium text-gray-400"
+                >Applying for Department</label
+              >
+              <select id="reg-department" class="input-field mt-1" required>
+                <option value="">Select Department...</option>
+                <option value="hr">HR Department</option>
+                <option value="finance">Finance Department</option>
+                <option value="ceo">CEO Department</option>
+                <option value="brainstorming">Brainstorming Department</option>
+                <option value="data_analyst">Data Analyst Department</option>
+                <option value="data_scientist">
+                  Data Scientist Department
+                </option>
+                <option value="research">Research & Development</option>
+                <option value="shareholders">Shareholders Department</option>
+                <option value="meetings">Meeting Rooms Department</option>
+                <option value="cctv">CCTV Monitoring</option>
+                <option value="design">Interior Designer</option>
+                <option value="transport">Transport Department</option>
+                <option value="emergency">Emergency Conditions</option>
+                <option value="cleaning">Cleaning Staff</option>
+                <option value="avionics_engineer">Avionics Engineer</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div>
+              <label
+                for="reg-job-level"
+                class="block text-sm font-medium text-gray-400"
+                >Job Level</label
+              >
+              <select id="reg-job-level" class="input-field mt-1" required>
+                <option value="">Select Level...</option>
+                <option value="junior">Junior</option>
+                <option value="senior">Senior</option>
+                <option value="head">Head</option>
+              </select>
+            </div>
+          </div>
+
+          <hr class="border-gray-700 my-2" />
+
+          <div>
+            <label
+              for="reg-bank-account"
+              class="block text-sm font-medium text-gray-400"
+              >Bank Account No. (For Payroll)</label
+            >
+            <input
+              type="text"
+              id="reg-bank-account"
+              class="input-field mt-1"
+              placeholder="Enter Bank Account"
+            />
+          </div>
+
+          <div class="pt-4 flex justify-end space-x-3">
+            <button
+              type="button"
+              id="cancel-register-btn"
+              class="btn-secondary"
+            >
+              Cancel
+            </button>
+            <button type="submit" class="btn-primary">
+              Submit Registration
+              <span
+                id="register-spinner"
+                class="hidden ml-2 inline-block w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"
+              ></span>
+            </button>
+          </div>
+          <p id="register-message" class="text-sm text-center mt-4"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- 
+      ========================================================================
+      MAIN APPLICATION (Hidden by default)
+      ========================================================================
+    -->
+    <div id="main-app" class="hidden">
+      <!-- 
+          ====================================================================
+          SIDEBAR
+          ====================================================================
+        -->
+      <div id="sidebar" class="flex flex-col p-4 space-y-2">
+        <!-- Logo -->
+        <div class="flex items-center space-x-2 px-2 py-4">
+          <svg
+            class="h-10 w-10"
+            viewBox="0 0 100 100"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M50 0L61.2266 22.5H86.2169L67.4952 36.3887L78.7218 58.8887L50 45L21.2782 58.8887L32.5048 36.3887L13.7831 22.5H38.7734L50 0Z"
+              fill="url(#logoGradient)"
+            />
+            <path
+              d="M50 100L61.2266 77.5H86.2169L67.4952 63.6113L78.7218 41.1113L50 55L21.2782 41.1113L32.5048 63.6113L13.7831 77.5H38.7734L50 100Z"
+              fill="url(#logoGradient)"
+            />
+          </svg>
+          <span class="text-xl font-bold glow-text">Vāyuyānam</span>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 space-y-1">
+          <a
+            href="#home"
+            class="nav-link active flex items-center space-x-3 px-3 py-2 rounded-lg transition-all bg-indigo-700 text-white"
+            data-page="home"
+          >
+            <i data-lucide="layout-dashboard"></i>
+            <span>Dashboard</span>
+          </a>
+          <a
+            href="#avionics-hub"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="avionics-hub"
+          >
+            <i data-lucide="cpu"></i>
+            <span>Avionics Tech Hub</span>
+          </a>
+          <a
+            href="#ai-assistant"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="ai-assistant"
+          >
+            <i data-lucide="brain-circuit"></i>
+            <span>AI Assistant</span>
+          </a>
+          <a
+            href="#simulation"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="simulation"
+          >
+            <i data-lucide="layers-3d"></i>
+            <span>3D Simulation</span>
+          </a>
+          <a
+            href="#compliance"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="compliance"
+          >
+            <i data-lucide="shield-check"></i>
+            <span>Compliance (DGCA)</span>
+          </a>
+          <a
+            href="#corporate"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="corporate"
+          >
+            <i data-lucide="briefcase"></i>
+            <span>Corporate Portal</span>
+          </a>
+          <a
+            href="#subscription"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="subscription"
+          >
+            <i data-lucide="gem"></i>
+            <span>Subscription</span>
+          </a>
+          <a
+            href="#currency"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="currency"
+          >
+            <i data-lucide="refresh-cw"></i>
+            <span>Currency Exchange</span>
+          </a>
+          <a
+            href="#download"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="download"
+          >
+            <i data-lucide="download-cloud"></i>
+            <span>Download Client</span>
+          </a>
+          <a
+            href="#security"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="security"
+          >
+            <i data-lucide="shield-half"></i>
+            <span>Security & Trust</span>
+          </a>
+          <a
+            href="#about"
+            class="nav-link flex items-center space-x-3 px-3 py-2 rounded-lg transition-all hover:bg-gray-800"
+            data-page="about"
+          >
+            <i data-lucide="info"></i>
+            <span>About Us</span>
+          </a>
+        </nav>
+
+        <!-- User Profile -->
+        <div class="border-t border-gray-700 pt-4 mt-4">
+          <div class="flex items-center space-x-3">
+            <img
+              id="user-avatar"
+              src="https://placehold.co/40x40/4f46e5/ffffff?text=U"
+              class="h-10 w-10 rounded-full"
+              alt="User Avatar"
+            />
+            <div>
+              <p id="user-name" class="font-semibold">Guest User</p>
+              <p id="user-email-display" class="text-sm text-gray-400">
+                guest@avionics.com
+              </p>
+            </div>
+          </div>
+          <button
+            id="logout-btn"
+            class="w-full mt-4 flex items-center justify-center space-x-2 btn-secondary text-sm"
+          >
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 
+          ====================================================================
+          MAIN CONTENT AREA
+          ====================================================================
+        -->
+      <div id="main-content" class="p-6 md:p-8">
+        <!-- PAGE: Home / Dashboard -->
+        <div id="home" class="page active">
+          <h1 class="text-3xl font-bold mb-6 glow-text">Dashboard</h1>
+
+          <div
+            class="card mb-6 bg-gradient-to-r from-indigo-800 to-purple-800 border-indigo-600"
+          >
+            <h2 class="text-2xl font-bold">
+              Welcome, <span id="welcome-user-name">Guest User</span>!
+            </h2>
+            <p class="text-indigo-200 mt-2">
+              This is your central hub for next-generation avionics development.
+              Access AI models, run simulations, and ensure compliance all in
+              one place.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div
+              class="card transform hover:scale-105 transition-transform duration-300"
+            >
+              <i data-lucide="cpu" class="w-10 h-10 text-indigo-400 mb-4"></i>
+              <h2 class="text-xl font-semibold mb-2">Avionics Tech Hub</h2>
+              <p class="text-gray-400 mb-4">
+                Browse AI/ML models for navigation, communication, and flight
+                control systems.
+              </p>
+              <a
+                href="#avionics-hub"
+                class="nav-link-button text-indigo-400 font-semibold"
+                data-page="avionics-hub"
+                >Go to Hub &rarr;</a
+              >
+            </div>
+            <div
+              class="card transform hover:scale-105 transition-transform duration-300"
+            >
+              <i
+                data-lucide="brain-circuit"
+                class="w-10 h-10 text-green-400 mb-4"
+              ></i>
+              <h2 class="text-xl font-semibold mb-2">AI Avionics Assistant</h2>
+              <p class="text-gray-400 mb-4">
+                Ask 'Vāyu-Mitra' for insights, code, and regulatory guidance.
+              </p>
+              <a
+                href="#ai-assistant"
+                class="nav-link-button text-green-400 font-semibold"
+                data-page="ai-assistant"
+                >Start Chat &rarr;</a
+              >
+            </div>
+            <div
+              class="card transform hover:scale-105 transition-transform duration-300"
+            >
+              <i
+                data-lucide="layers-3d"
+                class="w-10 h-10 text-blue-400 mb-4"
+              ></i>
+              <h2 class="text-xl font-semibold mb-2">3D Simulation</h2>
+              <p class="text-gray-400 mb-4">
+                Simulate flight dynamics and system performance in a virtual
+                environment.
+              </p>
+              <a
+                href="#simulation"
+                class="nav-link-button text-blue-400 font-semibold"
+                data-page="simulation"
+                >Open Simulator &rarr;</a
+              >
+            </div>
+            <div
+              class="card transform hover:scale-105 transition-transform duration-300"
+            >
+              <i
+                data-lucide="shield-check"
+                class="w-10 h-10 text-yellow-400 mb-4"
+              ></i>
+              <h2 class="text-xl font-semibold mb-2">
+                Compliance & Regulations
+              </h2>
+              <p class="text-gray-400 mb-4">
+                Access the latest DGCA and Indian government policies. Powered
+                by "Make in India" initiative.
+              </p>
+              <a
+                href="#compliance"
+                class="nav-link-button text-yellow-400 font-semibold"
+                data-page="compliance"
+                >View Rules &rarr;</a
+              >
+            </div>
+            <div
+              class="card transform hover:scale-105 transition-transform duration-300"
+            >
+              <i
+                data-lucide="briefcase"
+                class="w-10 h-10 text-purple-400 mb-4"
+              ></i>
+              <h2 class="text-xl font-semibold mb-2">Corporate Portal</h2>
+              <p class="text-gray-400 mb-4">
+                Manage hiring, payroll, and departmental budgets. (Admin Access)
+              </p>
+              <a
+                href="#corporate"
+                class="nav-link-button text-purple-400 font-semibold"
+                data-page="corporate"
+                >Open Portal &rarr;</a
+              >
+            </div>
+            <div
+              class="card transform hover:scale-105 transition-transform duration-300"
+            >
+              <i
+                data-lucide="refresh-cw"
+                class="w-10 h-10 text-teal-400 mb-4"
+              ></i>
+              <h2 class="text-xl font-semibold mb-2">Currency Exchange</h2>
+              <p class="text-gray-400 mb-4">
+                Live currency monitoring and conversion for global transactions.
+              </p>
+              <a
+                href="#currency"
+                class="nav-link-button text-teal-400 font-semibold"
+                data-page="currency"
+                >Open Converter &rarr;</a
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE: Avionics Tech Hub -->
+        <div id="avionics-hub" class="page">
+          <h1 class="text-3xl font-bold mb-6 glow-text">Avionics Tech Hub</h1>
+          <p class="text-lg text-gray-400 mb-6">
+            Explore AI-driven solutions for modern aircraft. All models are
+            compliant with Indian avionics standards.
+          </p>
+
+          <div class="space-y-6">
+            <div class="card">
+              <h2 class="text-2xl font-semibold mb-4 text-indigo-300">
+                Navigation Systems (INS/GPS)
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 bg-gray-800 rounded-lg">
+                  <h3 class="font-semibold text-lg">
+                    AI-Enhanced Sensor Fusion
+                  </h3>
+                  <p class="text-sm text-gray-400">
+                    ML model for fusing GPS, INS, and visual data for precision
+                    landing.
+                  </p>
+                </div>
+                <div class="p-4 bg-gray-800 rounded-lg">
+                  <h3 class="font-semibold text-lg">NLP Route Planner</h3>
+                  <p class="text-sm text-gray-400">
+                    Natural language input for generating optimal,
+                    fuel-efficient flight paths.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <h2 class="text-2xl font-semibold mb-4 text-green-300">
+                Communication (CNS)
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 bg-gray-800 rounded-lg">
+                  <h3 class="font-semibold text-lg">Cognitive Radio AI</h3>
+                  <p class="text-sm text-gray-400">
+                    Dynamically allocates frequency spectrum to avoid
+                    interference.
+                  </p>
+                </div>
+                <div class="p-4 bg-gray-800 rounded-lg">
+                  <h3 class="font-semibold text-lg">ATC NLP Transcriber</h3>
+                  <p class="text-sm text-gray-400">
+                    Real-time transcription and verification of Air Traffic
+                    Control commands.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE: AI Assistant -->
+        <div id="ai-assistant" class="page">
+          <h1 class="text-3xl font-bold mb-2 glow-text">
+            AI Assistant "Vāyu-Mitra"
+          </h1>
+          <p class="text-lg text-gray-400 mb-6">
+            Your expert on avionics, AI/ML, and Indian regulations. Powered by
+            Gemini & Google Search.
+          </p>
+
+          <div class="card h-[70vh] flex flex-col">
+            <div
+              id="chat-output"
+              class="flex-1 overflow-y-auto p-4 bg-gray-800 rounded-t-lg space-y-4"
+            >
+              <div class="chat-model">
+                Hello! I am Vāyu-Mitra. How can I assist you with your avionics
+                project today? You can ask me about technologies, compliance, or
+                even for code snippets.
+              </div>
+            </div>
+            <form id="chat-form" class="p-4 border-t border-gray-700">
+              <div class="flex items-center space-x-3">
+                <input
+                  type="text"
+                  id="chat-input"
+                  class="input-field"
+                  placeholder="Ask about DGCA rules for AI software..."
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn-primary p-3">
+                  <i data-lucide="send" class="w-5 h-5"></i>
+                  <span
+                    id="chat-spinner"
+                    class="hidden ml-2 w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin"
+                  ></span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- PAGE: 3D Simulation -->
+        <div id="simulation" class="page">
+          <h1 class="text-3xl font-bold mb-6 glow-text">
+            3D Modeling & Simulation
+          </h1>
+          <p class="text-lg text-gray-400 mb-6">
+            Quantum-ML powered simulation environment for flight dynamics,
+            stress testing, and system integration.
+          </p>
+          <div class="card h-[70vh] flex items-center justify-center">
+            <div class="text-center">
+              <i data-lucide="layers-3d" class="w-24 h-24 text-gray-700"></i>
+              <h2 class="text-2xl font-semibold text-gray-500 mt-4">
+                3D Simulation Environment
+              </h2>
+              <p class="text-gray-600">(Module loading...)</p>
+              <p class="text-sm text-indigo-400 mt-2">
+                This is a placeholder for the interactive 3D modeling and visual
+                gaming interface.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE: Compliance & Regulations -->
+        <div id="compliance" class="page">
+          <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold glow-text">
+              Compliance & Regulations
+            </h1>
+            <div class="text-right">
+              <p
+                class="text-lg font-semibold text-transparent bg-clip-text bg-gradient-to-r from-[#FF9933] via-[#FFFFFF] to-[#138808]"
+              >
+                Make in India
+              </p>
+              <p class="text-sm text-gray-400">Certified Compliant</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="card">
+              <h2 class="text-2xl font-semibold mb-4 text-indigo-300">
+                Add New Regulation
+              </h2>
+              <form id="regulation-form" class="space-y-4">
+                <div>
+                  <label
+                    for="reg-title"
+                    class="block text-sm font-medium text-gray-400"
+                    >Regulation Title / Act</label
+                  >
+                  <input
+                    type="text"
+                    id="reg-title"
+                    class="input-field mt-1"
+                    placeholder="e.g., DGCA CAR Section 3, Series X"
+                    required
+                  />
+                </div>
+                <div>
+                  <label
+                    for="reg-summary"
+                    class="block text-sm font-medium text-gray-400"
+                    >Summary</label
+                  >
+                  <textarea
+                    id="reg-summary"
+                    rows="3"
+                    class="input-field mt-1"
+                    placeholder="Brief summary of the rule..."
+                    required
+                  ></textarea>
+                </div>
+                <button type="submit" class="btn-primary w-full">
+                  Add to Database
+                  <span
+                    id="reg-spinner"
+                    class="hidden ml-2 inline-block w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"
+                  ></span>
+                </button>
+                <p id="reg-message" class="text-sm text-center mt-2"></p>
+              </form>
+            </div>
+            <div class="card">
+              <h2 class="text-2xl font-semibold mb-4 text-indigo-300">
+                Live Regulations Database
+              </h2>
+              <p class="text-sm text-gray-500 mb-4">
+                Real-time data from Firestore collection:
+                <code>/public/data/regulations</code>
+              </p>
+              <div
+                id="regulations-list"
+                class="space-y-3 max-h-96 overflow-y-auto"
+              >
+                <p class="text-gray-500">Loading regulations...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE: Corporate Portal -->
+        <div id="corporate" class="page">
+          <h1 class="text-3xl font-bold mb-6 glow-text">
+            Corporate Portal (Admin)
+          </h1>
+          <p class="text-lg text-gray-400 mb-6">
+            Overview of company operations. (This is a mock-up of the internal
+            features).
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="card text-center">
+              <h3 class="text-sm uppercase text-gray-400">Total Employees</h3>
+              <p class="text-5xl font-bold glow-text">330</p>
+            </div>
+            <div class="card text-center">
+              <h3 class="text-sm uppercase text-gray-400">Monthly Budget</h3>
+              <p class="text-5xl font-bold glow-text">₹2.26 Cr</p>
+            </div>
+            <div class="card text-center">
+              <h3 class="text-sm uppercase text-gray-400">Annual Budget</h3>
+              <p class="text-5xl font-bold glow-text">₹27.12 Cr</p>
+            </div>
+          </div>
+          <div class="card mt-6">
+            <h2 class="text-2xl font-semibold mb-4 text-indigo-300">
+              Hiring Pipeline (Placements)
+            </h2>
+            <p class="text-gray-400 mb-4">
+              List of new user registrations from Firestore: T<code
+                >/users/{userId}/profile</code
+              >
+            </p>
+            <div id="user-list" class="space-y-3 max-h-96 overflow-y-auto">
+              <p class="text-gray-500">Loading new applicants...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE: Subscription -->
+        <div id="subscription" class="page">
+          <h1 class="text-3xl font-bold mb-6 glow-text">
+            Subscription & Payments
+          </h1>
+          <p class="text-lg text-gray-400 mb-6">
+            Manage your plan and access to advanced features.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="card border-2 border-gray-700">
+              <h2 class="text-2xl font-semibold mb-2">Freemium</h2>
+              <p class="text-4xl font-bold mb-4">
+                ₹0
+                <span class="text-lg font-normal text-gray-400">/ month</span>
+              </p>
+              <ul class="space-y-2 text-gray-300 mb-6">
+                <li class="flex items-center space-x-2">
+                  <i data-lucide="check" class="w-5 h-5 text-green-500"></i
+                  ><span>Basic Avionics Models</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i data-lucide="check" class="w-5 h-5 text-green-500"></i
+                  ><span>AI Assistant (10 queries/day)</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i data-lucide="check" class="w-5 h-5 text-green-500"></i
+                  ><span>Community Support</span>
+                </li>
+              </ul>
+              <button class="btn-secondary w-full" disabled>
+                Current Plan
+              </button>
+            </div>
+            <div class="card border-2 border-indigo-500 glow-border">
+              <span
+                class="absolute top-4 right-4 bg-indigo-500 text-xs font-bold px-3 py-1 rounded-full"
+                >RECOMMENDED</span
+              >
+              <h2 class="text-2xl font-semibold mb-2 text-indigo-300">
+                Professional
+              </h2>
+              <p class="text-4xl font-bold mb-4">
+                ₹49,999
+                <span class="text-lg font-normal text-gray-400">/ month</span>
+              </p>
+              <ul class="space-y-2 text-gray-300 mb-6">
+                <li class="flex items-center space-x-2">
+                  <i data-lucide="check" class="w-5 h-5 text-green-500"></i
+                  ><span>All Avionics & AI/ML Models</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i data-lucide="check" class="w-5 h-5 text-green-500"></i
+                  ><span>Unlimited AI Assistant</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i data-lucide="check" class="w-5 h-5 text-green-500"></i
+                  ><span>Quantum-ML Simulation</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i data-lucide="check" class="w-5 h-5 text-green-500"></i
+                  ><span>Blockchain Data Encryption</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i data-lucide="check" class="w-5 h-5 text-green-500"></i
+                  ><span>Downloadable Client</span>
+                </li>
+              </ul>
+              <div class="space-y-3">
+                <button
+                  class="btn-primary w-full"
+                  disabled
+                  title="Payment Gateway Not Implemented"
+                >
+                  Pay with ChitraHarsha VPK Pay
+                </button>
+                <button
+                  class="btn-secondary w-full"
+                  disabled
+                  title="Crypto Wallet Not Implemented"
+                >
+                  Pay with CHC (ChitraHarsha Crypto)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE: Currency Exchange -->
+        <div id="currency" class="page">
+          <h1 class="text-3xl font-bold mb-6 glow-text">
+            Live Currency Monitoring
+          </h1>
+          <p class="text-lg text-gray-400 mb-6">
+            Real-time currency conversion for global operations.
+          </p>
+          <div class="card max-w-2xl mx-auto">
+            <div class="space-y-4">
+              <div>
+                <label
+                  for="currency-amount"
+                  class="block text-sm font-medium text-gray-400"
+                  >Amount</label
+                >
+                <input
+                  type="number"
+                  id="currency-amount"
+                  class="input-field mt-1"
+                  value="100"
+                />
+              </div>
+              <div class="flex items-center space-x-4">
+                <div class="w-1/2">
+                  <label
+                    for="currency-from"
+                    class="block text-sm font-medium text-gray-400"
+                    >From</label
+                  >
+                  <select
+                    id="currency-from"
+                    class="input-field mt-1"
+                    disabled
+                  ></select>
+                </div>
+                <div class="pt-6">
+                  <button
+                    id="currency-swap"
+                    class="btn-secondary p-3"
+                    title="Swap Currencies"
+                  >
+                    <i data-lucide="arrow-right-left" class="w-5 h-5"></i>
+                  </button>
+                </div>
+                <div class="w-1/2">
+                  <label
+                    for="currency-to"
+                    class="block text-sm font-medium text-gray-400"
+                    >To</label
+                  >
+                  <select
+                    id="currency-to"
+                    class="input-field mt-1"
+                    disabled
+                  ></select>
+                </div>
+              </div>
+              <button id="currency-convert" class="btn-primary w-full" disabled>
+                Convert
+                <span
+                  id="currency-spinner"
+                  class="hidden ml-2 inline-block w-4 h-4 border-2 border-t-transparent border-white rounded-full animate-spin"
+                ></span>
+              </button>
+            </div>
+            <div id="currency-result" class="mt-6 text-center">
+              <p id="currency-loading" class="text-gray-500">
+                Loading live exchange rates...
+              </p>
+              <p
+                id="currency-rate-info"
+                class="text-lg text-gray-400 hidden"
+              ></p>
+              <h2
+                id="currency-final-amount"
+                class="text-4xl font-bold glow-text"
+              ></h2>
+              <p id="currency-last-update" class="text-sm text-gray-500"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE: Download Client -->
+        <div id="download" class="page">
+          <h1 class="text-3xl font-bold mb-6 glow-text">
+            Download Desktop Client
+          </h1>
+          <p class="text-lg text-gray-400 mb-6">
+            Access the full power of the ChitraHarsha Vāyuyānam platform on your
+            desktop. (Pro Plan required).
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="card text-center p-8">
+              <i
+                data-lucide="hard-drive"
+                class="w-16 h-16 text-blue-400 mx-auto mb-4"
+              ></i>
+              <h2 class="text-2xl font-semibold mb-4">Windows</h2>
+              <button class="btn-primary w-full" disabled>
+                Download for x64
+              </button>
+            </div>
+            <div class="card text-center p-8">
+              <i
+                data-lucide="smartphone"
+                class="w-16 h-16 text-gray-300 mx-auto mb-4"
+              ></i>
+              <h2 class="text-2xl font-semibold mb-4">macOS</h2>
+              <button class="btn-primary w-full" disabled>
+                Download for Apple Silicon
+              </button>
+            </div>
+            <div class="card text-center p-8">
+              <i
+                data-lucide="terminal"
+                class="w-16 h-16 text-yellow-400 mx-auto mb-4"
+              ></i>
+              <h2 class="text-2xl font-semibold mb-4">Linux</h2>
+              <button class="btn-primary w-full" disabled>Download .deb</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 
+              ====================================================================
+              UPDATED PAGES
+              ====================================================================
+            -->
+
+        <!-- PAGE: Security & Trust (UPDATED) -->
+        <div id="security" class="page content-page">
+          <h1>Security & Trust Center</h1>
+          <p>
+            Your data integrity and security are paramount. Our platform is
+            built on a foundation of cutting-edge security protocols to protect
+            your intellectual property, financial data, and user information in
+            full compliance with all government guidelines.
+          </p>
+
+          <!-- Updated to a 2x2 grid for better spacing -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+            <!-- Card 1: Updated Title -->
+            <div class="card border-l-4 border-indigo-500">
+              <i data-lucide="lock" class="w-10 h-10 text-indigo-400 mb-4"></i>
+              <h2 class="text-xl font-semibold m-0 mb-2">
+                Quantum-Level & Blockchain Encryption
+              </h2>
+              <p class="text-sm text-gray-400">
+                All critical data, from user credentials to proprietary AI
+                models, is secured on a private, high-throughput blockchain.
+                This ensures immutability, transparency for audits, and
+                quantum-resistant encryption.
+              </p>
+            </div>
+            <!-- Card 2: Dark Web -->
+            <div class="card border-l-4 border-red-500">
+              <i
+                data-lucide="shield-alert"
+                class="w-10 h-10 text-red-400 mb-4"
+              ></i>
+              <h2 class="text-xl font-semibold m-0 mb-2">
+                Dark Web Monitoring
+              </h2>
+              <p class="text-sm text-gray-400">
+                Our systems continuously monitor the dark web for compromised
+                credentials or mentions of your projects. You are alerted in
+                real-time if any potential threats to your organization are
+                detected.
+              </p>
+            </div>
+            <!-- Card 3: Malware -->
+            <div class="card border-l-4 border-yellow-500">
+              <i data-lucide="bug" class="w-10 h-10 text-yellow-400 mb-4"></i>
+              <h2 class="text-xl font-semibold m-0 mb-2">
+                Malware & Phishing Protection
+              </h2>
+              <p class="text-sm text-gray-400">
+                Powered by AI, our platform scans all uploads, downloads, and
+                communications for malicious code. We actively filter phishing
+                attempts to protect your users and maintain compliance with
+                Google's Safe Browsing standards.
+              </p>
+            </div>
+            <!-- Card 4: NEW Government Compliance Card -->
+            <div class="card border-l-4 border-green-500">
+              <i
+                data-lucide="landmark"
+                class="w-10 h-10 text-green-400 mb-4"
+              ></i>
+              <h2 class="text-xl font-semibold m-0 mb-2">
+                Government & Regulatory Compliance
+              </h2>
+              <p class="text-sm text-gray-400">
+                We are built to comply with all Indian Government rules,
+                regulations, acts, and policies. This includes adherence to DGCA
+                guidelines for avionics software, data localization norms, and
+                the Digital Personal Data Protection Act (DPDP Act).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE: About Us (Styling updated via CSS) -->
+        <div id="about" class="page content-page">
+          <h1>About ChitraHarsha Vāyuyānam</h1>
+          <p>
+            ChitraHarsha Vāyuyānam is pioneering the future of aviation through
+            the seamless integration of Artificial Intelligence, Machine
+            Learning, and advanced NLP models. Born from the "Make in India"
+            initiative, our mission is to provide a comprehensive, all-in-one
+            platform for the avionics industry, from initial design and 3D
+            simulation to regulatory compliance and corporate management.
+          </p>
+          <p>
+            Our name, "Vāyuyānam" (Sanskrit for "Aircraft"), reflects our deep
+            respect for India's ancient contributions to science and our
+            commitment to launching its aerospace industry into a new
+            technological orbit. We believe in building secure, efficient, and
+            intelligent systems that empower engineers, researchers, and
+            government bodies to create safer and more advanced aircraft for
+            commercial and strategic use.
+          </p>
+
+          <h2>Our Vision</h2>
+          <p>
+            To be the world's leading platform for AI-driven avionics
+            development, built on a foundation of Indian innovation, security,
+            and excellence. We aim to create a future-ready ecosystem that
+            accelerates development cycles, reduces costs, and ensures the
+            highest standards of safety and compliance.
+          </p>
+
+          <h2>Our Technology</h2>
+          <ul>
+            <li>
+              **Advanced AI/ML Modules:** Proprietary models for predictive
+              maintenance, sensor fusion, cognitive radio, and more.
+            </li>
+            <li>
+              **NLP Integration:** Real-time ATC transcription, natural language
+              route planning, and AI-powered regulatory assistance.
+            </li>
+            <li>
+              **Quantum-Ready Simulation:** A visual, game-like environment for
+              high-fidelity 3D modeling and stress testing.
+            </li>
+            <li>
+              **Total Security:** End-to-end encryption, blockchain-verified
+              data, and active dark web monitoring to protect your most
+              sensitive IP.
+            </li>
+          </ul>
+        </div>
+
+        <!-- PAGE: FAQs (Styling updated via CSS) -->
+        <div id="faqs" class="page content-page">
+          <h1>Frequently Asked Questions</h1>
+
+          <div class="space-y-4 mt-6">
+            <details class="card p-0">
+              <summary class="p-4">What is ChitraHarsha Vāyuyānam?</summary>
+              <div class="space-y-6">
+                <!-- Increased spacing here too -->
+                <p class="pt-2">
+                  ChitraHarsha Vāyuyānam is an all-in-one, AI-powered web
+                  platform for the avionics industry. It combines design tools,
+                  AI/ML models, 3D simulation, regulatory compliance databases,
+                  and corporate management features into a single, secure
+                  environment.
+                </p>
+              </div>
+            </details>
+
+            <details class="card p-0">
+              <summary class="p-4">Is my data secure on this platform?</summary>
+              <div class="space-y-6">
+                <p class="pt-2">
+                  Yes. Security is our highest priority. We utilize
+                  state-of-the-art measures, including quantum-level and
+                  blockchain encryption for critical data, real-time dark web
+                  monitoring, and AI-driven malware/phishing protection. Our
+                  platform is built to comply with all Indian government data
+                  security acts. Please visit our "Security & Trust" page for
+                  more details.
+                </p>
+              </div>
+            </details>
+
+            <details class="card p-0">
+              <summary class="p-4">
+                How does this platform support the "Make in India" initiative?
+              </summary>
+              <div class="space-y-6">
+                <p class="pt-2">
+                  Our platform is proudly developed in India and is designed to
+                  support the Indian government's "Make in India" policy. We
+                  provide specific modules for ensuring compliance with DGCA and
+                  other Indian regulatory bodies, helping local manufacturers
+                  and innovators build world-class, compliant avionics systems
+                  domestically.
+                </p>
+              </div>
+            </details>
+
+            <details class="card p-0">
+              <summary class="p-4">
+                What is the "AI Avionics Assistant"?
+              </summary>
+              <div class="space-y-6">
+                <p class="pt-2">
+                  Our AI Assistant, "Vāyu-Mitra," is an advanced conversational
+                  AI (powered by the Gemini model) with expertise in avionics.
+                  It is grounded with live Google Search data and our internal
+                  compliance database. You can ask it for help with engineering
+                  problems, to write code, or to find and summarize the latest
+                  Indian government regulations relevant to your project.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- PAGE: Privacy Policy (Styling updated via CSS) -->
+        <div id="privacy" class="page content-page">
+          <h1>Privacy Policy</h1>
+          <p>Last Updated: November 1, 2025</p>
+          <p>
+            ChitraHarshaVPK Ventures Pvt Ltd ("us", "we", or "our") operates the
+            ChitraHarsha Vāyuyānam platform (the "Service"). This page informs
+            you of our policies regarding the collection, use, and disclosure of
+            personal data when you use our Service and the choices you have
+            associated with that data.
+          </p>
+
+          <h2>Information Collection and Use</h2>
+          <p>
+            We collect several different types of information for various
+            purposes to provide and improve our Service to you. This includes,
+            but is not limited to, Personal Identifiable Information (PII) such
+            as email address, name, phone number, and professional credentials,
+            as well as proprietary data related to your projects.
+          </p>
+
+          <h2>Data Security</h2>
+          <p>
+            The security of your data is critical to us. We use commercially
+            acceptable means to protect your Personal Data, including
+            quantum-level and blockchain encryption for sensitive records and
+            continuous security monitoring. We adhere to all Government of India
+            guidelines, including the Digital Personal Data Protection (DPDP)
+            Act. However, no method of transmission over the Internet or method
+            of electronic storage is 100% secure.
+          </p>
+
+          <h2>Data Storage</h2>
+          <p>
+            Your information, including proprietary designs and user data, is
+            stored on secure cloud databases, compliant with all Indian
+            government data localization and privacy acts. All data is encrypted
+            at rest and in transit.
+          </p>
+        </div>
+
+        <!-- PAGE: Terms & Conditions (Styling updated via CSS) -->
+        <div id="terms" class="page content-page">
+          <h1>Terms and Conditions</h1>
+          <p>Last Updated: November 1, 2025</p>
+          <p>
+            Please read these Terms and Conditions ("Terms") carefully before
+            using the ChitraHarsha Vāyuyānam platform (the "Service") operated
+            by ChitraHarshaVPK Ventures Pvt Ltd ("us", "we", or "our").
+          </p>
+
+          <h2>Acceptance of Terms</h2>
+          <p>
+            By accessing or using the Service, you agree to be bound by these
+            Terms. If you disagree with any part of the terms, then you may not
+            access the Service. Your use of the service constitutes acceptance
+            of all applicable Indian laws and regulations.
+          </p>
+
+          <h2>User Accounts</h2>
+          <p>
+            When you create an account with us, you must provide information
+            that is accurate, complete, and current at all times. Failure to do
+            so constitutes a breach of the Terms, which may result in immediate
+            termination of your account on our Service. You are responsible for
+            safeguarding the password and any passkeys used to access the
+            Service.
+          </p>
+
+          <h2>Intellectual Property</h2>
+          <p>
+            The Service and its original content (excluding content provided by
+            users), features, and functionality are and will remain the
+            exclusive property of ChitraHarshaVPK Ventures Pvt Ltd. Our AI/ML
+            models, NLP modules, and platform code are protected by copyright,
+            trademark, and other laws of India and foreign countries.
+          </p>
+        </div>
+
+        <!-- Footer -->
+        <footer
+          class="border-t border-gray-700 mt-12 pt-6 text-sm text-gray-500"
+        >
+          <div class="flex flex-col md:flex-row justify-between items-center">
+            <p>
+              &copy; 2025 ChitraHarsha Vāyuyānam (ChitraHarshaVPK Ventures Pvt
+              Ltd). All rights reserved.
+            </p>
+            <div class="flex space-x-4 mt-4 md:mt-0">
+              <a
+                href="#faqs"
+                data-page="faqs"
+                class="footer-link hover:text-indigo-400 cursor-pointer"
+                >FAQs</a
+              >
+              <a
+                href="#privacy"
+                data-page="privacy"
+                class="footer-link hover:text-indigo-400 cursor-pointer"
+                >Privacy Policy</a
+              >
+              <a
+                href="#terms"
+                data-page="terms"
+                class="footer-link hover:text-indigo-400 cursor-pointer"
+                >Terms & Conditions</a
+              >
+              <a href="#" class="hover:text-indigo-400">Contact Us</a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div
+      id="toast"
+      class="fixed bottom-10 right-10 bg-green-600 text-white py-3 px-6 rounded-lg shadow-lg hidden glow-shadow z-50"
+    >
+      <p id="toast-message">Success!</p>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+      // Import Firebase modules
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+      import {
+        getAuth,
+        signInAnonymously,
+        signInWithCustomToken,
+        onAuthStateChanged,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+      import {
+        getFirestore,
+        doc,
+        setDoc,
+        addDoc,
+        collection,
+        onSnapshot,
+        query,
+        getDoc,
+      } from "https->://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+      // --- GLOBAL STATE ---
+      let db, auth, userId, userEmail;
+      const appId =
+        typeof __app_id !== "undefined"
+          ? __app_id
+          : "chitraharsha-avionics-dev";
+
+      // --- GEMINI API CONFIG ---
+      const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=`; // Key will be provided by runtime
+      const GEMINI_API_KEY = ""; // Leave empty string
+      const SYSTEM_PROMPT =
+        "You are 'Vāyu-Mitra' (Friend of the Wind), an expert AI assistant for the ChitraHarsha Vāyuyānam avionics platform. You specialize in aircraft technology, AI/ML applications in avionics, and relevant Indian government regulations (like DGCA). Answer all queries professionally and concisely, in the context of avionics development.";
+      let chatHistory = [];
+
+      // --- CURRENCY API CONFIG ---
+      const EXCHANGE_RATE_API_URL = "https://open.er-api.com/v6/latest/USD";
+      let exchangeRateData = null;
+
+      // --- UI ELEMENTS ---
+      const loginPage = document.getElementById("login-page");
+      const mainApp = document.getElementById("main-app");
+      const loginForm = document.getElementById("login-form");
+      const guestLoginBtn = document.getElementById("guest-login-btn");
+      const logoutBtn = document.getElementById("logout-btn");
+      const pages = document.querySelectorAll(".page");
+      const sidebarNavLinks = document.querySelectorAll("#sidebar .nav-link"); // Sidebar links
+      const footerNavLinks = document.querySelectorAll("footer a[data-page]"); // Footer links
+      const buttonNavLinks = document.querySelectorAll(".nav-link-button"); // Dashboard card buttons
+
+      const userNameDisplay = document.getElementById("user-name");
+      const userEmailDisplay = document.getElementById("user-email-display");
+      const userAvatar = document.getElementById("user-avatar");
+      const welcomeUserName = document.getElementById("welcome-user-name");
+
+      // Modal Elements
+      const registerModal = document.getElementById("register-modal");
+      const showRegisterModalBtn = document.getElementById(
+        "show-register-modal-btn"
+      );
+      const closeRegisterModalBtn = document.getElementById(
+        "close-register-modal-btn"
+      );
+      const cancelRegisterBtn = document.getElementById("cancel-register-btn");
+      const registerForm = document.getElementById("register-form");
+      const registerSpinner = document.getElementById("register-spinner");
+      const registerMessage = document.getElementById("register-message");
+
+      // Regulation Form
+      const regulationForm = document.getElementById("regulation-form");
+      const regSpinner = document.getElementById("reg-spinner");
+      const regMessage = document.getElementById("reg-message");
+      const regulationsList = document.getElementById("regulations-list");
+
+      // User List
+      const userList = document.getElementById("user-list");
+
+      // AI Chat
+      const chatForm = document.getElementById("chat-form");
+      const chatInput = document.getElementById("chat-input");
+      const chatOutput = document.getElementById("chat-output");
+      const chatSpinner = document.getElementById("chat-spinner");
+
+      // Currency Page
+      const currencyAmount = document.getElementById("currency-amount");
+      const currencyFrom = document.getElementById("currency-from");
+      const currencyTo = document.getElementById("currency-to");
+      const currencySwap = document.getElementById("currency-swap");
+      const currencyConvertBtn = document.getElementById("currency-convert");
+      const currencySpinner = document.getElementById("currency-spinner");
+      const currencyLoading = document.getElementById("currency-loading");
+      const currencyRateInfo = document.getElementById("currency-rate-info");
+      const currencyFinalAmount = document.getElementById(
+        "currency-final-amount"
+      );
+      const currencyLastUpdate = document.getElementById(
+        "currency-last-update"
+      );
+
+      // Toast
+      const toast = document.getElementById("toast");
+      const toastMessage = document.getElementById("toast-message");
+
+      // --- UTILITY FUNCTIONS ---
+
+      function showToast(message, isError = false) {
+        toastMessage.textContent = message;
+        toast.classList.remove("hidden", "bg-green-600", "bg-red-600");
+        toast.classList.add(isError ? "bg-red-600" : "bg-green-600");
+        setTimeout(() => {
+          toast.classList.add("hidden");
+        }, 3000);
+      }
+
+      function showPage(pageId) {
+        pages.forEach((page) => {
+          page.classList.toggle("active", page.id === pageId);
+        });
+        sidebarNavLinks.forEach((link) => {
+          link.classList.toggle("bg-indigo-700", link.dataset.page === pageId);
+          link.classList.toggle("text-white", link.dataset.page === pageId);
+          link.classList.toggle(
+            "hover:bg-gray-800",
+            link.dataset.page !== pageId
+          );
+        });
+        lucide.createIcons();
+      }
+
+      // --- APPLICATION LOGIC ---
+
+      function showMainApp() {
+        loginPage.style.display = "none";
+        mainApp.style.display = "grid";
+        showPage("home");
+
+        listenForRegulations();
+        fetchAllUsers();
+        fetchExchangeRates();
+      }
+
+      function showLoginPage() {
+        loginPage.style.display = "flex";
+        mainApp.style.display = "none";
+      }
+
+      function updateUserProfile(user) {
+        if (user) {
+          userId = user.uid;
+          userEmail = user.email || `${user.uid.substring(0, 8)}...`;
+          const displayName =
+            user.displayName ||
+            (user.isAnonymous ? "Guest User" : "Registered User");
+
+          userNameDisplay.textContent = displayName;
+          userEmailDisplay.textContent = user.isAnonymous
+            ? "guest@avionics.com"
+            : userEmail;
+          userAvatar.src = `https://placehold.co/40x40/4f46e5/ffffff?text=${displayName[0].toUpperCase()}`;
+          if (welcomeUserName) welcomeUserName.textContent = displayName;
+        } else {
+          userId = null;
+          userEmail = null;
+          userNameDisplay.textContent = "Not Logged In";
+          userEmailDisplay.textContent = "";
+          userAvatar.src = `https://placehold.co/40x40/808080/ffffff?text=?`;
+          if (welcomeUserName) welcomeUserName.textContent = "Guest";
+        }
+      }
+
+      async function handleRegistration(e) {
+        e.preventDefault();
+        registerSpinner.classList.remove("hidden");
+        registerMessage.textContent = "";
+
+        const name = document.getElementById("reg-name").value;
+        const email = document.getElementById("reg-email").value;
+        const mobile = document.getElementById("reg-mobile").value;
+        const department = document.getElementById("reg-department").value;
+        const jobLevel = document.getElementById("reg-job-level").value;
+        const idProof = document.getElementById("reg-id-proof").value;
+        const bankAccount = document.getElementById("reg-bank-account").value;
+
+        if (!name || !email || !department || !jobLevel) {
+          registerMessage.textContent =
+            "Please fill in name, email, department, and level.";
+          registerMessage.classList.add("text-red-400");
+          registerSpinner.classList.add("hidden");
+          return;
+        }
+
+        if (!userId) {
+          registerMessage.textContent =
+            "Authentication error. Please log in first.";
+          registerMessage.classList.add("text-red-400");
+          registerSpinner.classList.add("hidden");
+          return;
+        }
+
+        try {
+          const userDocRef = doc(
+            db,
+            `artifacts/${appId}/users/${userId}/profile`,
+            "details"
+          );
+          await setDoc(userDocRef, {
+            name: name,
+            email: email,
+            mobile: mobile,
+            department: department,
+            level: jobLevel,
+            createdAt: new Date().toISOString(),
+          });
+
+          const secureDocRef = doc(
+            db,
+            `artifacts/${appId}/users/${userId}/secure`,
+            "credentials"
+          );
+          await setDoc(secureDocRef, {
+            idProofHash: `mock-hash-${idProof.slice(-4)}`,
+            bankAccountHash: `mock-hash-${bankAccount.slice(-4)}`,
+            updatedAt: new Date().toISOString(),
+          });
+
+          registerMessage.textContent =
+            "Registration Successful! Virtual ID is being generated.";
+          registerMessage.classList.remove("text-red-400");
+          registerMessage.classList.add("text-green-400");
+
+          updateUserProfile({ uid: userId, email: email, displayName: name });
+
+          setTimeout(() => {
+            registerModal.classList.add("hidden");
+            registerForm.reset();
+            registerSpinner.classList.add("hidden");
+            fetchAllUsers();
+          }, 2000);
+        } catch (error) {
+          console.error("Error during registration:", error);
+          registerMessage.textContent = `Error: ${error.message}`;
+          registerMessage.classList.add("text-red-400");
+          registerSpinner.classList.add("hidden");
+        }
+      }
+
+      async function handleAddRegulation(e) {
+        e.preventDefault();
+        regSpinner.classList.remove("hidden");
+        regMessage.textContent = "";
+
+        const title = document.getElementById("reg-title").value;
+        const summary = document.getElementById("reg-summary").value;
+
+        if (!title || !summary) {
+          regMessage.textContent = "Please fill in all fields.";
+          regMessage.classList.add("text-red-400");
+          regSpinner.classList.add("hidden");
+          return;
+        }
+
+        try {
+          const collectionRef = collection(
+            db,
+            `artifacts/${appId}/public/data/regulations`
+          );
+          await addDoc(collectionRef, {
+            title: title,
+            summary: summary,
+            addedBy: userEmail || userId,
+            createdAt: new Date().toISOString(),
+          });
+
+          regMessage.textContent = "Regulation added successfully!";
+          regMessage.classList.remove("text-red-400");
+          regMessage.classList.add("text-green-400");
+          regulationForm.reset();
+        } catch (error) {
+          console.error("Error adding regulation:", error);
+          regMessage.textContent = `Error: ${error.message}`;
+          regMessage.classList.add("text-red-400");
+        } finally {
+          regSpinner.classList.add("hidden");
+        }
+      }
+
+      function listenForRegulations() {
+        const q = query(
+          collection(db, `artifacts/${appId}/public/data/regulations`)
+        );
+
+        onSnapshot(
+          q,
+          (querySnapshot) => {
+            if (querySnapshot.empty) {
+              regulationsList.innerHTML =
+                '<p class="text-gray-500">No regulations found in the database. Add one!</p>';
+              return;
+            }
+
+            regulationsList.innerHTML = "";
+            let regulations = [];
+            querySnapshot.forEach((doc) => {
+              regulations.push({ id: doc.id, ...doc.data() });
+            });
+
+            regulations.sort(
+              (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+            );
+
+            regulations.forEach((reg) => {
+              const el = document.createElement("div");
+              el.className =
+                "p-3 bg-gray-800 rounded-lg border border-gray-700";
+              el.innerHTML = `
+                        <h4 class="font-semibold text-indigo-300">${reg.title}</h4>
+                        <p class="text-sm text-gray-300">${reg.summary}</p>
+                        <p class="text-xs text-gray-500 mt-2">Added by: ${reg.addedBy}</p>
+                    `;
+              regulationsList.appendChild(el);
+            });
+          },
+          (error) => {
+            console.error("Error listening to regulations:", error);
+            regulationsList.innerHTML =
+              '<p class="text-red-500">Error loading regulations.</p>';
+          }
+        );
+      }
+
+      async function fetchAllUsers() {
+        userList.innerHTML = "";
+        if (!userId) {
+          userList.innerHTML =
+            '<p class="text-gray-500">Login to see user data.</p>';
+          return;
+        }
+
+        try {
+          const userDocRef = doc(
+            db,
+            `artifacts/${appId}/users/${userId}/profile`,
+            "details"
+          );
+          const docSnap = await getDoc(userDocRef);
+
+          if (docSnap.exists()) {
+            const user = docSnap.data();
+            const el = document.createElement("div");
+            el.className =
+              "flex items-center justify-between p-3 bg-gray-800 rounded-lg";
+            el.innerHTML = `
+                        <div>
+                            <h4 class="font-semibold">${user.name}</h4>
+                            <p class="text-sm text-indigo-300 capitalize">${
+                              user.level || "N/A"
+                            } - ${
+              user.department ? user.department.replace("_", " ") : "N/A"
+            }</p>
+                            <p class="text-xs text-gray-500">${user.email}</p>
+                        </div>
+                        <button class="btn-secondary text-sm" disabled>Start Virtual Interview</button>
+                    `;
+            userList.appendChild(el);
+          } else {
+            userList.innerHTML =
+              '<p class="text-gray-500">No applicants found (or complete your registration).</p>';
+          }
+        } catch (e) {
+          console.error("Error fetching users: ", e);
+          userList.innerHTML =
+            '<p class="text-red-500">Error loading user data.</p>';
+        }
+      }
+
+      async function handleChatSubmit(e) {
+        e.preventDefault();
+        const prompt = chatInput.value.trim();
+        if (!prompt) return;
+
+        chatInput.value = "";
+        chatSpinner.classList.remove("hidden");
+        chatInput.disabled = true;
+
+        addChatMessage(prompt, "user");
+
+        const loadingElId = `msg-${Date.now()}`;
+        addChatMessage(
+          "Vāyu-Mitra is thinking...",
+          "model-loading",
+          loadingElId
+        );
+
+        chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+
+        try {
+          const payload = {
+            contents: chatHistory,
+            tools: [{ google_search: {} }],
+            systemInstruction: {
+              parts: [{ text: SYSTEM_PROMPT }],
+            },
+          };
+
+          const response = await fetch(`${GEMINI_API_URL}${GEMINI_API_KEY}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          if (!response.ok) {
+            throw new Error(
+              `API Error: ${response.status} ${response.statusText}`
+            );
+          }
+
+          const result = await response.json();
+          const candidate = result.candidates?.[0];
+
+          if (candidate && candidate.content?.parts?.[0]?.text) {
+            const modelText = candidate.content.parts[0].text;
+            chatHistory.push({ role: "model", parts: [{ text: modelText }] });
+
+            let sources = [];
+            const groundingMetadata = candidate.groundingMetadata;
+            if (groundingMetadata && groundingMetadata.groundingAttributions) {
+              sources = groundingMetadata.groundingAttributions
+                .map((attr) => attr.web?.uri)
+                .filter(Boolean);
+            }
+
+            updateChatMessage(loadingElId, modelText, "model", sources);
+          } else {
+            console.warn("No content received from Gemini:", result);
+            updateChatMessage(
+              loadingElId,
+              "Sorry, I received an empty response.",
+              "model-error"
+            );
+          }
+        } catch (error) {
+          console.error("Gemini API Error:", error);
+          updateChatMessage(
+            loadingElId,
+            `Error: ${error.message}`,
+            "model-error"
+          );
+        } finally {
+          chatSpinner.classList.add("hidden");
+          chatInput.disabled = false;
+          chatInput.focus();
+        }
+      }
+
+      function addChatMessage(text, role, id) {
+        const msgEl = document.createElement("div");
+        if (id) msgEl.id = id;
+
+        if (role === "user") {
+          msgEl.className = "chat-user";
+          msgEl.textContent = text;
+        } else if (role === "model") {
+          msgEl.className = "chat-model";
+          msgEl.textContent = text;
+        } else if (role === "model-loading") {
+          msgEl.className = "chat-model-loading";
+          msgEl.textContent = text;
+        } else {
+          msgEl.className = "chat-model-error";
+          msgEl.textContent = text;
+        }
+
+        chatOutput.appendChild(msgEl);
+        chatOutput.scrollTop = chatOutput.scrollHeight;
+      }
+
+      function updateChatMessage(id, text, role, sources = []) {
+        const msgEl = document.getElementById(id);
+        if (!msgEl) return;
+
+        msgEl.textContent = text;
+        msgEl.className = role === "model" ? "chat-model" : "chat-model-error";
+
+        if (sources.length > 0) {
+          sources.forEach((source, index) => {
+            const citationEl = document.createElement("a");
+            citationEl.href = source;
+            citationEl.target = "_blank";
+            citationEl.className = "chat-citation";
+            citationEl.textContent = `[${index + 1}] Source: ${
+              new URL(source).hostname
+            }`;
+            msgEl.appendChild(citationEl);
+          });
+        }
+
+        chatOutput.scrollTop = chatOutput.scrollHeight;
+      }
+
+      // --- CURRENCY FUNCTIONS ---
+
+      async function fetchExchangeRates() {
+        try {
+          const response = await fetch(EXCHANGE_RATE_API_URL);
+          if (!response.ok) throw new Error("Failed to fetch exchange rates.");
+
+          exchangeRateData = await response.json();
+
+          if (exchangeRateData && exchangeRateData.result === "success") {
+            populateCurrencySelectors();
+            currencyLoading.classList.add("hidden");
+            currencyRateInfo.classList.remove("hidden");
+
+            const updateDate = new Date(
+              exchangeRateData.time_last_update_unix * 1000
+            );
+            currencyLastUpdate.textContent = `Last Update: ${updateDate.toLocaleString()}`;
+
+            currencyFrom.disabled = false;
+            currencyTo.disabled = false;
+            currencyConvertBtn.disabled = false;
+
+            handleCurrencyConversion();
+          } else {
+            throw new Error("Invalid API response.");
+          }
+        } catch (error) {
+          console.error("Error fetching exchange rates:", error);
+          currencyLoading.textContent = `Error: ${error.message}`;
+          currencyLoading.classList.add("text-red-500");
+        }
+      }
+
+      function populateCurrencySelectors() {
+        if (!exchangeRateData) return;
+
+        const rates = exchangeRateData.rates;
+        const popularCurrencies = [
+          "INR",
+          "USD",
+          "EUR",
+          "GBP",
+          "JPY",
+          "CAD",
+          "AUD",
+        ];
+
+        currencyFrom.innerHTML = "";
+        currencyTo.innerHTML = "";
+
+        popularCurrencies.forEach((code) => {
+          if (rates[code]) {
+            addOption(currencyFrom, code);
+            addOption(currencyTo, code);
+          }
+        });
+
+        currencyFrom.add(new Option("------------------", "", true, true));
+        currencyTo.add(new Option("------------------", "", true, true));
+
+        for (const code in rates) {
+          if (!popularCurrencies.includes(code)) {
+            addOption(currencyFrom, code);
+            addOption(currencyTo, code);
+          }
+        }
+
+        currencyFrom.value = "USD";
+        currencyTo.value = "INR";
+      }
+
+      function addOption(selectEl, code) {
+        const option = new Option(code, code);
+        selectEl.add(option);
+      }
+
+      function handleCurrencySwap() {
+        const fromVal = currencyFrom.value;
+        currencyFrom.value = currencyTo.value;
+        currencyTo.value = fromVal;
+        handleCurrencyConversion();
+      }
+
+      function handleCurrencyConversion() {
+        if (!exchangeRateData) {
+          showToast("Exchange rate data is not loaded yet.", true);
+          return;
+        }
+
+        currencySpinner.classList.remove("hidden");
+
+        const amount = parseFloat(currencyAmount.value);
+        const fromCode = currencyFrom.value;
+        const toCode = currencyTo.value;
+
+        if (isNaN(amount) || !fromCode || !toCode) {
+          currencySpinner.classList.add("hidden");
+          return;
+        }
+
+        const fromRate = exchangeRateData.rates[fromCode];
+        const toRate = exchangeRateData.rates[toCode];
+
+        const singleUnitPrice = (1 / fromRate) * toRate;
+        const convertedAmount = amount * singleUnitPrice;
+
+        currencyRateInfo.textContent = `1 ${fromCode} = ${singleUnitPrice.toFixed(
+          5
+        )} ${toCode}`;
+        currencyFinalAmount.textContent = `${convertedAmount.toFixed(
+          2
+        )} ${toCode}`;
+
+        setTimeout(() => currencySpinner.classList.add("hidden"), 200);
+      }
+
+      // --- EVENT LISTENERS ---
+
+      function initEventListeners() {
+        const handleNavClick = (e) => {
+          e.preventDefault();
+          const pageId = e.currentTarget.dataset.page;
+          if (pageId) {
+            showPage(pageId);
+          }
+        };
+
+        sidebarNavLinks.forEach((link) =>
+          link.addEventListener("click", handleNavClick)
+        );
+        footerNavLinks.forEach((link) =>
+          link.addEventListener("click", handleNavClick)
+        );
+        buttonNavLinks.forEach((link) =>
+          link.addEventListener("click", handleNavClick)
+        );
+
+        // Auth
+        loginForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          showToast("Login successful (mock)! Loading as Guest.");
+          guestLoginBtn.click();
+        });
+
+        guestLoginBtn.addEventListener("click", () => {
+          signInAnonymously(auth).catch((error) => {
+            console.error("Anonymous sign-in failed:", error);
+            showToast(`Guest login failed: ${error.message}`, true);
+          });
+        });
+
+        logoutBtn.addEventListener("click", () => {
+          signOut(auth).catch((error) => {
+            console.error("Sign out failed:", error);
+          });
+        });
+
+        // Registration Modal
+        showRegisterModalBtn.addEventListener("click", () =>
+          registerModal.classList.remove("hidden")
+        );
+        closeRegisterModalBtn.addEventListener("click", () =>
+          registerModal.classList.add("hidden")
+        );
+        cancelRegisterBtn.addEventListener("click", () =>
+          registerModal.classList.add("hidden")
+        );
+        registerForm.addEventListener("submit", handleRegistration);
+
+        // Regulation Form
+        regulationForm.addEventListener("submit", handleAddRegulation);
+
+        // Chat Form
+        chatForm.addEventListener("submit", handleChatSubmit);
+
+        // Currency Listeners
+        currencyConvertBtn.addEventListener("click", handleCurrencyConversion);
+        currencySwap.addEventListener("click", handleCurrencySwap);
+        currencyAmount.addEventListener("input", handleCurrencyConversion);
+        currencyFrom.addEventListener("change", handleCurrencyConversion);
+        currencyTo.addEventListener("change", handleCurrencyConversion);
+      }
+
+      // --- INITIALIZATION ---
+
+      async function main() {
+        lucide.createIcons();
+
+        try {
+          const firebaseConfig = JSON.parse(
+            typeof __firebase_config !== "undefined" ? __firebase_config : "{}"
+          );
+          if (!firebaseConfig.apiKey) {
+            throw new Error("Firebase config is missing.");
+          }
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          onAuthStateChanged(auth, (user) => {
+            if (user) {
+              updateUserProfile(user);
+              showMainApp();
+            } else {
+              updateUserProfile(null);
+              showLoginPage();
+            }
+          });
+
+          if (
+            typeof __initial_auth_token !== "undefined" &&
+            __initial_auth_token
+          ) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            console.log("No initial token. Waiting for user action.");
+          }
+
+          initEventListeners();
+        } catch (error) {
+          console.error(
+            "Fatal Error: Could not initialize Firebase.",
+            error.message
+          );
+          document.body.innerHTML = `<div class="p-8 text-center text-red-400">
+                    <h1>Fatal Error</h1>
+                    <p>Could not initialize application services. Firebase config might be missing or invalid.</p>
+                    <p>Error: ${error.message}</p>
+                </div>`;
+        }
+      }
+
+      main();
+    </script>
+  </body>
+</html>
